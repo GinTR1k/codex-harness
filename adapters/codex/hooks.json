@@ -1,0 +1,33 @@
+{
+  "description": "Память проекта, выбор модели и маршрутизация Goal",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$HOME/.agents/skills/agent-handoff/scripts/handoff.py\" hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$HOME/.agents/skills/route-goal/scripts/prompt_hook.py\"",
+            "timeout": 3
+          },
+          {
+            "type": "command",
+            "command": "python3 -I \"$HOME/.agents/skills/model-reasoning-router/scripts/prompt_hook.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

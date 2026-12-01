@@ -1,0 +1,19 @@
+{
+  "fields": [
+    {
+      "id": "apiToken",
+      "name": "Токен API",
+      "description": "Для проверки подойдёт любой вымышленный токен.",
+      "placeholder": "Введите тестовый токен",
+      "maxBytes": 512
+    },
+    {
+      "id": "signingKey",
+      "name": "Ключ подписи",
+      "description": "Переносы строк сохранятся при передаче.",
+      "placeholder": "Вставьте тестовый ключ",
+      "multiline": true,
+      "required": false
+    }
+  ]
+}

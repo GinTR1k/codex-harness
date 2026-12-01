@@ -1,0 +1,15 @@
+prefix_rule(
+    pattern = ["git", ["commit", "commit-tree"]],
+    decision = "prompt",
+    justification = "Создание коммита требует разового подтверждения владельца для указанной ветки и состава изменений.",
+    match = ["git commit", "git commit --amend", "git commit-tree HEAD^{tree}"],
+    not_match = ["git status", "git diff --cached", "git add src/main.py", "git log -1"],
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Публикация коммитов требует явного подтверждения владельца для указанной ветки и назначения.",
+    match = ["git push", "git push origin main", "git push --tags"],
+    not_match = ["git status", "git fetch origin"],
+)

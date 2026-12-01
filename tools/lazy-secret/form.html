@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Передача секрета</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --desk: #eaf0f7; --paper: #fdfdfc; --ink: #1c2944; --muted: #536176;
+      --line: #a3afbf; --rule: #d9dfe5; --accent: #394992; --on-accent: #fff;
+      --wash: #e9edf9; --input: #fff; --error: #a53039;
+      font: 100%/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --desk: #172131; --paper: #222d40; --ink: #f0f3fb; --muted: #bdc9dc;
+        --line: #748399; --rule: #425169; --accent: #bfcbff; --on-accent: #192650;
+        --wash: #344264; --input: #192335; --error: #ffacb2;
+      }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--desk); color: var(--ink); }
+    main {
+      --inset: clamp(1.15rem, 4vw, 2.45rem);
+      width: min(100% - 2rem, 38rem); margin: clamp(1rem, 7vh, 4rem) auto;
+      background: var(--paper); border: 1px solid var(--rule); border-radius: 1rem;
+      box-shadow: 0 1.1rem 3.5rem -.9rem rgb(15 28 65 / .22);
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    header {
+      position: relative; padding: 1.75rem var(--inset) 1.65rem;
+      color: #fff; background: linear-gradient(110deg, #303c74, #48599a);
+    }
+    .seal {
+      position: absolute; right: var(--inset); top: 1.75rem;
+      width: 2.9rem; height: 2rem; transform: rotate(-7deg);
+      border: 1.5px solid #d4dcfa; border-radius: .27rem;
+      background: linear-gradient(145deg, #7789bf, #4b5c98); overflow: hidden;
+    }
+    .seal::before, .seal::after { position: absolute; content: ""; }
+    .seal::before { width: 2.1rem; height: 2.1rem; left: .28rem; top: -1.34rem;
+      border: 1.5px solid #dae2ff; background: #8494c7; transform: rotate(45deg); }
+    .seal::after { width: .55rem; height: .55rem; top: .75rem; left: 1.09rem;
+      border-radius: 50%; background: #edce9e; box-shadow: 0 0 0 2px #536393; }
+    h1, h2 { font-family: "STIX Two Text", "Iowan Old Style", Georgia, serif; line-height: 1.15; }
+    h1 { font-size: clamp(1.65rem, 5vw, 2.35rem); font-weight: 600;
+      letter-spacing: -.025em; margin: 0 3.6rem 0 0; }
+    h2 { margin: 0 0 .4rem; font-size: 1.65rem; }
+    p { margin: 0; }
+    #intro { color: #e2e7fb; margin: .65rem 0 0; }
+    form, #done { padding: 1.45rem var(--inset) 1.7rem; }
+    #fields { display: grid; gap: 1.2rem; }
+    .field { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "label toggle" "hint hint" "input input" "error error"; align-items: center; }
+    .field label { grid-area: label; }
+    .field .hint { grid-area: hint; }
+    .field input, .field textarea { grid-area: input; min-width: 0; }
+    .field .error { grid-area: error; }
+    label { font-weight: 650; }
+    .hint, .optional { font-size: .875rem; color: var(--muted); }
+    .optional { font-weight: 400; }
+    .hint { margin-top: .18rem; white-space: pre-line; }
+    input, textarea {
+      display: block; width: 100%; padding: .68rem .8rem; margin: .5rem 0 .12rem;
+      font: 1rem/1.5 ui-monospace, monospace; border: 1px solid var(--line);
+      border-radius: .4rem; background: var(--input); color: var(--ink);
+    }
+    textarea { resize: vertical; min-height: 5rem; }
+    textarea.masked { -webkit-text-security: disc; }
+    @supports not (-webkit-text-security: disc) {
+      textarea.masked { color: transparent; caret-color: var(--ink); }
+      textarea.masked::selection { color: transparent; }
+    }
+    ::placeholder { color: var(--muted); opacity: 1; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    [aria-invalid="true"] { border-color: var(--error); }
+    .error, #status[data-error] { color: var(--error); }
+    .error { font-size: .875rem; }
+    button { font: inherit; cursor: pointer; }
+    button:disabled { cursor: default; opacity: .65; }
+    .toggle {
+      grid-area: toggle; display: inline-flex; align-items: center; gap: .3rem;
+      margin-left: .5rem; min-height: 2rem; padding: .12rem .35rem;
+      border: 0; border-radius: .25rem; background: transparent;
+      color: var(--accent); font-size: .875rem; font-weight: 600;
+    }
+    .toggle::before { content: ""; width: .92em; height: .57em; border: 1.3px solid;
+      border-radius: 65% / 80%; background: radial-gradient(circle, currentColor 0 22%, transparent 27%); }
+    .toggle:hover:enabled { background: var(--wash); }
+    #send {
+      min-height: 2.75rem; padding: .55rem 1.5rem; margin-top: 1.4rem;
+      background: var(--accent); color: var(--on-accent); border: 0;
+      border-radius: .45rem; font-weight: 650;
+    }
+    #send:hover:enabled { box-shadow: inset 0 0 0 2px var(--on-accent); }
+    #status:not(:empty), noscript { display: block; padding: 0 var(--inset) 1.5rem; }
+    #status:first-of-type:not(:empty) { padding-top: 1rem; }
+    #done p { color: var(--muted); }
+    @media (max-width: 28rem) {
+      main { width: calc(100% - 1rem); margin: .5rem auto; }
+      header { padding-top: 1.4rem; padding-bottom: 1.25rem; }
+      .seal { top: 1.5rem; }
+      #send { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="seal" aria-hidden="true"></span>
+      <h1 id="title">Передача секрета</h1>
+      <p id="intro">По этой ссылке можно отправить данные один раз.</p>
+    </header>
+    <form id="entry" method="dialog" autocomplete="off" novalidate hidden>
+      <div id="fields"></div>
+      <button id="send" type="submit" disabled>Отправить</button>
+    </form>
+    <p id="status" role="status">Подготовка защищённого ввода…</p>
+    <section id="done" aria-labelledby="receipt" hidden>
+      <h2 id="receipt" tabindex="-1">Секрет получен</h2>
+      <p>Передача завершена. Вкладку можно закрыть.</p>
+    </section>
+    <noscript>Для шифрования и отправки включите JavaScript.</noscript>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+
+      const publicJwk = __PUBLIC_JWK__;
+      const formConfig = __FORM_CONFIG__;
+      const entry = document.getElementById('entry');
+      const fields = document.getElementById('fields');
+      const send = document.getElementById('send');
+      const status = document.getElementById('status');
+      const receipt = document.getElementById('receipt');
+      if (formConfig.fields.length > 1) {
+        document.getElementById('title').textContent = document.title = 'Передача секретов';
+        receipt.textContent = 'Секреты получены';
+      }
+      const capability = location.hash.slice(1);
+
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch {
+        status.textContent = 'Не удалось подготовить одноразовую ссылку.';
+        return;
+      }
+
+      if (!/^[A-Za-z0-9_-]{43}$/.test(capability)) {
+        status.textContent = 'Откройте исходную одноразовую ссылку.';
+        return;
+      }
+      if (!globalThis.crypto?.subtle) {
+        status.textContent = 'В этом браузере недоступно шифрование Web Crypto.';
+        return;
+      }
+
+      const encoder = new TextEncoder();
+      const version = 'LAZY1';
+      const additionalData = encoder.encode(version);
+
+      function encodeBase64Url(value) {
+        let binary = '';
+        for (const byte of new Uint8Array(value)) {
+          binary += String.fromCharCode(byte);
+        }
+        return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+      }
+
+      function createField(spec, index) {
+        const group = document.createElement('div');
+        group.className = 'field';
+        const input = document.createElement(spec.multiline ? 'textarea' : 'input');
+        input.id = 'field-' + index;
+        if (spec.multiline) {
+          input.rows = 4;
+          input.className = 'masked';
+        } else {
+          input.type = 'password';
+        }
+        input.placeholder = spec.placeholder;
+        input.required = spec.required;
+        input.spellcheck = false;
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('autocorrect', 'off');
+        input.setAttribute('autocapitalize', 'off');
+        const label = document.createElement('label');
+        label.htmlFor = input.id;
+        label.textContent = spec.name;
+        if (!spec.required) {
+          const optional = document.createElement('span');
+          optional.className = 'optional';
+          optional.textContent = ' (необязательно)';
+          label.append(optional);
+        }
+        group.append(label);
+        const error = document.createElement('p');
+        error.className = 'error';
+        error.id = input.id + '-error';
+        error.setAttribute('aria-live', 'polite');
+        const descriptions = [];
+        if (spec.description) {
+          const hint = document.createElement('p');
+          hint.className = 'hint';
+          hint.id = input.id + '-hint';
+          hint.textContent = spec.description;
+          descriptions.push(hint.id);
+          group.append(hint);
+        }
+        descriptions.push(error.id);
+        input.setAttribute('aria-describedby', descriptions.join(' '));
+        input.addEventListener('input', () => {
+          error.textContent = '';
+          input.removeAttribute('aria-invalid');
+        });
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'toggle';
+        toggle.setAttribute('aria-controls', input.id);
+        function setVisible(visible) {
+          if (spec.multiline) input.classList.toggle('masked', !visible);
+          else input.type = visible ? 'text' : 'password';
+          toggle.textContent = visible ? 'Скрыть' : 'Показать';
+          toggle.setAttribute('aria-label', toggle.textContent + ' содержимое поля «' + spec.name + '»');
+        }
+        setVisible(false);
+        let visible = false;
+        toggle.addEventListener('click', () => {
+          visible = !visible;
+          setVisible(visible);
+        });
+        group.append(input, error, toggle);
+        fields.append(group);
+        return { spec, input, error, toggle, setVisible };
+      }
+
+      const controls = formConfig.fields.map(createField);
+
+      function collectValues() {
+        const values = [];
+        try {
+          for (const { spec, input, error } of controls) {
+            const bytes = encoder.encode(input.value);
+            values.push(bytes);
+            if ((spec.required && !bytes.length) || bytes.length > spec.maxBytes) {
+              error.textContent = bytes.length
+                ? 'Сократите значение до ' + spec.maxBytes + ' байт в UTF-8.'
+                : 'Заполните это поле.';
+              input.setAttribute('aria-invalid', 'true');
+              input.focus();
+              return null;
+            }
+          }
+          if (!formConfig.multiple) return values[0].slice();
+          const size = values.reduce((sum, bytes) => sum + 2 + bytes.length, 0);
+          const packed = new Uint8Array(size);
+          const lengths = new DataView(packed.buffer);
+          let offset = 0;
+          for (const bytes of values) {
+            lengths.setUint16(offset, bytes.length, false);
+            packed.set(bytes, offset + 2);
+            offset += 2 + bytes.length;
+          }
+          return packed;
+        } finally {
+          for (const bytes of values) bytes.fill(0);
+        }
+      }
+
+      function setBusy(busy) {
+        send.disabled = busy;
+        for (const { input, toggle } of controls) {
+          input.readOnly = busy;
+          toggle.disabled = busy;
+        }
+      }
+
+      entry.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (send.disabled) return;
+        status.textContent = '';
+        status.removeAttribute('data-error');
+        const plaintext = collectValues();
+        if (!plaintext) return;
+
+        setBusy(true);
+        status.textContent = 'Отправляем…';
+        let failure = 'Браузеру не удалось зашифровать значение.';
+
+        try {
+          const publicKey = await crypto.subtle.importKey(
+            'jwk', publicJwk, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['wrapKey'],
+          );
+          const aesKey = await crypto.subtle.generateKey(
+            { name: 'AES-GCM', length: 256 }, true, ['encrypt'],
+          );
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const [wrappedKey, ciphertext] = await Promise.all([
+            crypto.subtle.wrapKey('raw', aesKey, publicKey, {
+              name: 'RSA-OAEP', label: encoder.encode(capability),
+            }),
+            crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData, tagLength: 128 }, aesKey, plaintext),
+          ]);
+          plaintext.fill(0);
+
+          const packet = [version, encodeBase64Url(wrappedKey), encodeBase64Url(iv),
+            encodeBase64Url(ciphertext)].join('.');
+          failure = 'Нет ответа от локального приёмника. Откройте новую ссылку из чата.';
+          const response = await fetch('/submit?p=' + packet, {
+            method: 'GET',
+            credentials: 'omit',
+            redirect: 'error',
+            cache: 'no-store',
+            referrerPolicy: 'no-referrer',
+          });
+          if (response.status !== 200) {
+            failure = 'Приёмник отклонил отправку (HTTP ' + response.status + ').';
+            throw new Error();
+          }
+
+          for (const { input, setVisible } of controls) {
+            input.value = '';
+            input.disabled = true;
+            setVisible(false);
+          }
+          entry.hidden = true;
+          document.getElementById('intro').hidden = true;
+          status.textContent = '';
+          document.getElementById('done').hidden = false;
+          receipt.focus();
+        } catch {
+          setBusy(false);
+          status.setAttribute('data-error', '');
+          status.textContent = failure;
+        } finally {
+          plaintext.fill(0);
+        }
+      });
+
+      entry.hidden = false;
+      send.disabled = false;
+      status.textContent = '';
+      controls[0].input.focus();
+    })();
+  </script>
+</body>
+</html>
