@@ -1,0 +1,6 @@
+{
+  "id": "extraction",
+  "difficulty": "simple",
+  "prompt": "Extract the HTTP method, path, and status from: POST /v1/jobs -> 202 Accepted. Answer in one sentence.",
+  "required_terms": ["POST", "/v1/jobs", "202"]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "security",
+  "difficulty": "complex",
+  "prompt": "An image proxy fetches any user-supplied URL from a server with cloud metadata access. Name the primary vulnerability and give two essential server-side mitigations.",
+  "required_terms": ["SSRF", "allowlist", "private"]
+}

@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-30",
+  "cli": "0.171.0-alpha.13.2",
+  "model": "gpt-6.2-sol",
+  "source_wait_s": 75,
+  "model_token_usage": null,
+  "initial_runs": [
+    {
+      "scenario": "pipeline",
+      "outcome_delivered": true,
+      "fixture_calls": 6,
+      "leader": {
+        "effort": "medium",
+        "sleep_limit_ms": 43200000,
+        "sleep_call_to_event_s": 73.482,
+        "first_to_last_response_s": 85.189,
+        "responses": 5,
+        "responses_during_wait": 0,
+        "model_items_during_wait": 0,
+        "watch_source_reads": 1
+      }
+    },
+    {
+      "scenario": "threads",
+      "outcome_delivered": true,
+      "fixture_calls": 9,
+      "leader": {
+        "effort": "medium",
+        "sleep_limit_ms": 43200000,
+        "sleep_call_to_event_s": 78.892,
+        "first_to_last_response_s": 96.246,
+        "responses": 5,
+        "responses_during_wait": 0,
+        "model_items_during_wait": 0,
+        "watch_source_reads": 2
+      }
+    },
+    {
+      "scenario": "agent",
+      "outcome_delivered": true,
+      "fixture_calls": 1,
+      "leader": {
+        "effort": "medium",
+        "sleep_limit_ms": 43200000,
+        "sleep_call_to_event_s": 86.879,
+        "first_to_last_response_s": 101.263,
+        "responses": 5,
+        "responses_during_wait": 0,
+        "model_items_during_wait": 0,
+        "watch_source_reads": 0
+      },
+      "child": {
+        "effort": "low",
+        "sleep_limit_ms": 43200000,
+        "sleep_call_to_event_s": 73.577,
+        "first_to_last_response_s": 84.41,
+        "responses": 4,
+        "responses_during_wait": 0,
+        "model_items_during_wait": 0,
+        "watch_source_reads": 2
+      }
+    },
+    {
+      "scenario": "agent",
+      "outcome_delivered": true,
+      "fixture_calls": 1,
+      "leader": {
+        "effort": "medium",
+        "sleep_limit_ms": 43200000,
+        "sleep_call_to_event_s": 87.097,
+        "first_to_last_response_s": 109.143,
+        "responses": 7,
+        "responses_during_wait": 0,
+        "model_items_during_wait": 0,
+        "watch_source_reads": 0
+      },
+      "child": {
+        "effort": "low",
+        "sleep_limit_ms": 43200000,
+        "sleep_call_to_event_s": 73.664,
+        "first_to_last_response_s": 84.22,
+        "responses": 4,
+        "responses_during_wait": 0,
+        "model_items_during_wait": 0,
+        "watch_source_reads": 1
+      }
+    }
+  ],
+  "followup_runs": {
+    "scenarios": [
+      "threads",
+      "agent"
+    ],
+    "observers": 2,
+    "source_reads_per_observer": 1,
+    "source_outputs_to_model": 0,
+    "agent_leader_source_reads": 0
+  },
+  "earlier_revision_agent_example": {
+    "leader_sleep_limits_ms": [
+      60000,
+      60000
+    ],
+    "leader_interim_responses": 2,
+    "child_single_rpc_sleep_s": 73.605
+  }
+}

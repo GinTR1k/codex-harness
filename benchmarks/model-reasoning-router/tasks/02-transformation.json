@@ -1,0 +1,6 @@
+{
+  "id": "transformation",
+  "difficulty": "simple",
+  "prompt": "Convert these keys to lower camel case and return only a comma-separated list: USER_ID, CREATED_AT, RETRY_COUNT.",
+  "required_terms": ["userId", "createdAt", "retryCount"]
+}

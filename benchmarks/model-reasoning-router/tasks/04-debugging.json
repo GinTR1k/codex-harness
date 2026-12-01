@@ -1,0 +1,6 @@
+{
+  "id": "debugging",
+  "difficulty": "standard",
+  "prompt": "A cache uses `if (entry.expiresAt < Date.now()) delete(key)`. Tests intermittently accept an entry exactly at its expiry millisecond. Diagnose the bug and state the exact operator change.",
+  "required_terms": ["<=", "expiresAt"]
+}

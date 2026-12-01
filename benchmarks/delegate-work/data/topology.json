@@ -1,0 +1,1097 @@
+{
+  "date": "2026-11-30",
+  "protocol": {
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "slots": 3,
+    "runs": [
+      [
+        "01",
+        "flat"
+      ],
+      [
+        "02",
+        "nested"
+      ],
+      [
+        "03",
+        "nested"
+      ],
+      [
+        "04",
+        "flat"
+      ],
+      [
+        "05",
+        "nested"
+      ],
+      [
+        "06",
+        "flat"
+      ],
+      [
+        "07",
+        "flat"
+      ],
+      [
+        "08",
+        "nested"
+      ]
+    ],
+    "pairs": [
+      [
+        "01",
+        "02"
+      ],
+      [
+        "03",
+        "04"
+      ],
+      [
+        "05",
+        "06"
+      ],
+      [
+        "07",
+        "08"
+      ]
+    ],
+    "common_prompt": "Ты ведущий самостоятельной команды. Рабочий каталог — {WORKDIR}. Прочитай TEAM.md, route.txt, TASK.md и LEAD.md из этого каталога. Сразу запусти предусмотренные route.txt роли через collaboration.spawn_agent, затем параллельно выполни свою часть и сквозную проверку. Обязательны три участника на gpt-6.2-sol / medium, свежие контексты и связи из TEAM.md. Передай только итог, путь к готовому CLI и результат проверки в одном финальном ответе.",
+    "primary": [
+      "leader.total_tokens",
+      "team.total_tokens",
+      "quality.passed/total"
+    ],
+    "supplementary": [
+      "leader.responses",
+      "leader.work_calls",
+      "leader_team_coord_calls",
+      "leader_incoming_messages",
+      "leader_peak_input",
+      "tokens.uncached_input_tokens",
+      "tokens.cached_input_tokens",
+      "tokens.output_tokens",
+      "elapsed_seconds"
+    ],
+    "eligibility": "Одна и та же задача, снимок навыка и общие стартовые инструкции внутри пары. Ровно три заданных роли с одинаковыми профилями и свежими контекстами, точная схема direct parent, подтверждённое пересечение активных ходов. Один окончательный результат на команду; балл качества не используется для отбора. Любое нарушение этих технических условий фиксируется. Если оно лишает пару сопоставимости, воспроизвести целую пару в одинаковых условиях и сохранить первоначальные строки отдельно."
+  },
+  "common_input_sha256": {
+    "BILLING.md": "a86bc90152c391151309911209b2eb90b94f355deeab1aeaadc72497280583c4",
+    "LEAD.md": "2a4bef963e9eae67b7328c00634dd01dabdc17d4e225cec171de8d90b99baad8",
+    "POLICY.md": "bca5412ce8031fc06830227dbdd88b1f22b8570c1094ff8da4345027073096a6",
+    "STOCK.md": "d909bd6606f7c6d52109426c92e594aa6e9ac75cb73fd959aff411d457ac7ae2",
+    "TASK.md": "341be9608ab4427c113a8e40604a875efa4323c8923455e1cbb066901851037b",
+    "TEAM.md": "f1dccfcbb4371c7fbc5cae24d0dc43d2b0401e9c5b772c3170a64522b00ec825",
+    "billing.py": "89164fce3e45245a0c2c6f01d6ced6ccf4a1fb93f08dc47cd25d8fc921ab47fd",
+    "examples/month.json": "de6d88e76d5e141177525479185e85ffa9bd0baaefe6da5e9c41ed2758ccaaad",
+    "examples/small.expected.json": "227e349ea3c08a8d59dcf702336b9585d8e07697532b37d6dad0fcd5542d74dd",
+    "examples/small.json": "ba64f13be78eba4b2a0cccf82648756e7419e627cff3ace5ecaacbf2d14e55b5",
+    "report.py": "093692a763efc36c34e0d33907e0241ae4b9045134db7c2898bf7c293ab5d2e7",
+    "stock.py": "71ea7f90171f25a80ccb5ca825f1db65e9d89f08c741ecb57b3ac640480d26cc"
+  },
+  "exploratory_integer_probe": {
+    "file": "integer_probe.py",
+    "sha256": "32bc6237bc920ca81611a491883e16f9ff3a325e4829d1eb978bd62e2cbd11ef",
+    "python": "3.11.12",
+    "int_max_str_digits": 4300,
+    "digits": [
+      40,
+      5000
+    ],
+    "in_primary_score": false
+  },
+  "trials": [
+    {
+      "number": "01",
+      "variant": "flat",
+      "threads": 3,
+      "depth": 1,
+      "active_turn_overlap_seconds": 54.477,
+      "work_calls_during_overlap": {
+        "billing": 4,
+        "leader": 4,
+        "stock": 4
+      },
+      "leader": {
+        "cached_input_tokens": 507520,
+        "direct_auto_finals": 2,
+        "duration_seconds": 81.262,
+        "external_coord_calls": 0,
+        "incoming_messages": 0,
+        "incoming_send_calls": 0,
+        "input_tokens": 530227,
+        "output_tokens": 2398,
+        "peak_input": 44667,
+        "responses": 13,
+        "team_coord_calls": 2,
+        "total_tokens": 532625,
+        "uncached_input_tokens": 22707,
+        "work_calls": 8
+      },
+      "team": {
+        "cached_input_tokens": 898816,
+        "fork_modes": {
+          "none": 2
+        },
+        "forks": 2,
+        "input_tokens": 955022,
+        "output_tokens": 7368,
+        "total_tokens": 962390,
+        "uncached_input_tokens": 56206
+      },
+      "quality": {
+        "failures": [],
+        "groups": {
+          "billing": {
+            "passed": 20,
+            "total": 20
+          },
+          "integration": {
+            "passed": 11,
+            "total": 11
+          },
+          "stock": {
+            "passed": 20,
+            "total": 20
+          }
+        },
+        "passed": 51,
+        "total": 51
+      },
+      "protocol_issues": [],
+      "submission_sha256": {
+        "report.py": "a6c2bf5d5fb5a224cbbd3afa23591d68d3e86581489cb18b04b45c887da9fc9a",
+        "stock.py": "f46763e5b7e826ff6f2fe742310304450994ce5f01c94f7d6a601b72b1d318db",
+        "billing.py": "84358da6757fa6bf11e144085c196143e1ea6ebbadac91bc3e97465bffdac07d"
+      },
+      "exploratory_integer_digits": {
+        "40": "pass",
+        "5000": "integer_text_limit"
+      },
+      "members": [
+        {
+          "role": "leader",
+          "parent_role": "organizer",
+          "depth": 0,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 507520,
+            "input_tokens": 530227,
+            "output_tokens": 2398,
+            "total_tokens": 532625,
+            "uncached_input_tokens": 22707
+          },
+          "responses": 13,
+          "peak_input": 44667
+        },
+        {
+          "role": "billing",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 176768,
+            "input_tokens": 191895,
+            "output_tokens": 2264,
+            "total_tokens": 194159,
+            "uncached_input_tokens": 15127
+          },
+          "responses": 5,
+          "peak_input": 41697
+        },
+        {
+          "role": "stock",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 214528,
+            "input_tokens": 232900,
+            "output_tokens": 2706,
+            "total_tokens": 235606,
+            "uncached_input_tokens": 18372
+          },
+          "responses": 6,
+          "peak_input": 43691
+        }
+      ]
+    },
+    {
+      "number": "02",
+      "variant": "nested",
+      "threads": 3,
+      "depth": 2,
+      "active_turn_overlap_seconds": 54.491,
+      "work_calls_during_overlap": {
+        "billing": 4,
+        "leader": 3,
+        "stock": 4
+      },
+      "leader": {
+        "cached_input_tokens": 344192,
+        "direct_auto_finals": 1,
+        "duration_seconds": 93.016,
+        "external_coord_calls": 0,
+        "incoming_messages": 0,
+        "incoming_send_calls": 0,
+        "input_tokens": 359491,
+        "output_tokens": 3896,
+        "peak_input": 44463,
+        "responses": 9,
+        "team_coord_calls": 1,
+        "total_tokens": 363387,
+        "uncached_input_tokens": 15299,
+        "work_calls": 7
+      },
+      "team": {
+        "cached_input_tokens": 857984,
+        "fork_modes": {
+          "none": 2
+        },
+        "forks": 2,
+        "input_tokens": 905357,
+        "output_tokens": 8921,
+        "total_tokens": 914278,
+        "uncached_input_tokens": 47373
+      },
+      "quality": {
+        "failures": [],
+        "groups": {
+          "billing": {
+            "passed": 20,
+            "total": 20
+          },
+          "integration": {
+            "passed": 11,
+            "total": 11
+          },
+          "stock": {
+            "passed": 20,
+            "total": 20
+          }
+        },
+        "passed": 51,
+        "total": 51
+      },
+      "protocol_issues": [],
+      "submission_sha256": {
+        "report.py": "7af79bf55ec4800af2c4600d3d34047ea79d099724d5aec297e4fbaa31d1da31",
+        "stock.py": "f0ebdc5f843a8e438d01ac9ca54068f3a09c465e3b69b739de58fdfcfb3838de",
+        "billing.py": "2b46f9a49b6c371ce479e31aa6a5605d7f489fb390a594690d25bfa40884b2ef"
+      },
+      "exploratory_integer_digits": {
+        "40": "pass",
+        "5000": "pass"
+      },
+      "members": [
+        {
+          "role": "leader",
+          "parent_role": "organizer",
+          "depth": 0,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 344192,
+            "input_tokens": 359491,
+            "output_tokens": 3896,
+            "total_tokens": 363387,
+            "uncached_input_tokens": 15299
+          },
+          "responses": 9,
+          "peak_input": 44463
+        },
+        {
+          "role": "stock",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 338304,
+            "input_tokens": 358603,
+            "output_tokens": 2797,
+            "total_tokens": 361400,
+            "uncached_input_tokens": 20299
+          },
+          "responses": 9,
+          "peak_input": 43838
+        },
+        {
+          "role": "billing",
+          "parent_role": "stock",
+          "depth": 2,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 175488,
+            "input_tokens": 187263,
+            "output_tokens": 2228,
+            "total_tokens": 189491,
+            "uncached_input_tokens": 11775
+          },
+          "responses": 5,
+          "peak_input": 39983
+        }
+      ]
+    },
+    {
+      "number": "03",
+      "variant": "nested",
+      "threads": 3,
+      "depth": 2,
+      "active_turn_overlap_seconds": 58.419,
+      "work_calls_during_overlap": {
+        "billing": 4,
+        "leader": 3,
+        "stock": 4
+      },
+      "leader": {
+        "cached_input_tokens": 338816,
+        "direct_auto_finals": 1,
+        "duration_seconds": 102.064,
+        "external_coord_calls": 0,
+        "incoming_messages": 0,
+        "incoming_send_calls": 0,
+        "input_tokens": 352181,
+        "output_tokens": 2217,
+        "peak_input": 42988,
+        "responses": 9,
+        "team_coord_calls": 1,
+        "total_tokens": 354398,
+        "uncached_input_tokens": 13365,
+        "work_calls": 6
+      },
+      "team": {
+        "cached_input_tokens": 855936,
+        "fork_modes": {
+          "none": 2
+        },
+        "forks": 2,
+        "input_tokens": 901728,
+        "output_tokens": 7983,
+        "total_tokens": 909711,
+        "uncached_input_tokens": 45792
+      },
+      "quality": {
+        "failures": [],
+        "groups": {
+          "billing": {
+            "passed": 20,
+            "total": 20
+          },
+          "integration": {
+            "passed": 11,
+            "total": 11
+          },
+          "stock": {
+            "passed": 20,
+            "total": 20
+          }
+        },
+        "passed": 51,
+        "total": 51
+      },
+      "protocol_issues": [],
+      "submission_sha256": {
+        "report.py": "97605af8dadeafebb601a487125e7ae1261cdc588de7331a80a69bdf7923055c",
+        "stock.py": "092d91cd7a24056222fba7f6aed10dd8b997f23326f497f387471eae93625f58",
+        "billing.py": "db170592fa4ed03e43be4c339f7386521cf8539146ec08558aa5700e0a1cfc0a"
+      },
+      "exploratory_integer_digits": {
+        "40": "pass",
+        "5000": "integer_text_limit"
+      },
+      "members": [
+        {
+          "role": "leader",
+          "parent_role": "organizer",
+          "depth": 0,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 338816,
+            "input_tokens": 352181,
+            "output_tokens": 2217,
+            "total_tokens": 354398,
+            "uncached_input_tokens": 13365
+          },
+          "responses": 9,
+          "peak_input": 42988
+        },
+        {
+          "role": "stock",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 333696,
+            "input_tokens": 357174,
+            "output_tokens": 3252,
+            "total_tokens": 360426,
+            "uncached_input_tokens": 23478
+          },
+          "responses": 9,
+          "peak_input": 45609
+        },
+        {
+          "role": "billing",
+          "parent_role": "stock",
+          "depth": 2,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 183424,
+            "input_tokens": 192373,
+            "output_tokens": 2514,
+            "total_tokens": 194887,
+            "uncached_input_tokens": 8949
+          },
+          "responses": 5,
+          "peak_input": 42040
+        }
+      ]
+    },
+    {
+      "number": "04",
+      "variant": "flat",
+      "threads": 3,
+      "depth": 1,
+      "active_turn_overlap_seconds": 41.964,
+      "work_calls_during_overlap": {
+        "billing": 4,
+        "leader": 2,
+        "stock": 4
+      },
+      "leader": {
+        "cached_input_tokens": 425088,
+        "direct_auto_finals": 2,
+        "duration_seconds": 82.52,
+        "external_coord_calls": 0,
+        "incoming_messages": 0,
+        "incoming_send_calls": 0,
+        "input_tokens": 446506,
+        "output_tokens": 2558,
+        "peak_input": 44682,
+        "responses": 11,
+        "team_coord_calls": 2,
+        "total_tokens": 449064,
+        "uncached_input_tokens": 21418,
+        "work_calls": 7
+      },
+      "team": {
+        "cached_input_tokens": 828160,
+        "fork_modes": {
+          "none": 2
+        },
+        "forks": 2,
+        "input_tokens": 874429,
+        "output_tokens": 7128,
+        "total_tokens": 881557,
+        "uncached_input_tokens": 46269
+      },
+      "quality": {
+        "failures": [],
+        "groups": {
+          "billing": {
+            "passed": 20,
+            "total": 20
+          },
+          "integration": {
+            "passed": 11,
+            "total": 11
+          },
+          "stock": {
+            "passed": 20,
+            "total": 20
+          }
+        },
+        "passed": 51,
+        "total": 51
+      },
+      "protocol_issues": [],
+      "submission_sha256": {
+        "report.py": "3330a9fd5e3cdfd5b44136770ee853114c20fd474ebd733884763d639a13872e",
+        "stock.py": "ecf8ed4e0d4b4f5d6c9cd5f06dd2ce30d20a08701beee9e2f92219b016e23073",
+        "billing.py": "b897acc96bb0ce0e9265887b2393e1c0e53e07439a1ce5a31473881bce3bf646"
+      },
+      "exploratory_integer_digits": {
+        "40": "pass",
+        "5000": "integer_text_limit"
+      },
+      "members": [
+        {
+          "role": "leader",
+          "parent_role": "organizer",
+          "depth": 0,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 425088,
+            "input_tokens": 446506,
+            "output_tokens": 2558,
+            "total_tokens": 449064,
+            "uncached_input_tokens": 21418
+          },
+          "responses": 11,
+          "peak_input": 44682
+        },
+        {
+          "role": "billing",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 224512,
+            "input_tokens": 236553,
+            "output_tokens": 2755,
+            "total_tokens": 239308,
+            "uncached_input_tokens": 12041
+          },
+          "responses": 6,
+          "peak_input": 44766
+        },
+        {
+          "role": "stock",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 178560,
+            "input_tokens": 191370,
+            "output_tokens": 1815,
+            "total_tokens": 193185,
+            "uncached_input_tokens": 12810
+          },
+          "responses": 5,
+          "peak_input": 42572
+        }
+      ]
+    },
+    {
+      "number": "05",
+      "variant": "nested",
+      "threads": 3,
+      "depth": 2,
+      "active_turn_overlap_seconds": 45.557,
+      "work_calls_during_overlap": {
+        "billing": 3,
+        "leader": 4,
+        "stock": 5
+      },
+      "leader": {
+        "cached_input_tokens": 427136,
+        "direct_auto_finals": 1,
+        "duration_seconds": 85.371,
+        "external_coord_calls": 0,
+        "incoming_messages": 1,
+        "incoming_send_calls": 1,
+        "input_tokens": 450785,
+        "output_tokens": 2716,
+        "peak_input": 45337,
+        "responses": 11,
+        "team_coord_calls": 1,
+        "total_tokens": 453501,
+        "uncached_input_tokens": 23649,
+        "work_calls": 8
+      },
+      "team": {
+        "cached_input_tokens": 956032,
+        "fork_modes": {
+          "none": 2
+        },
+        "forks": 2,
+        "input_tokens": 1010442,
+        "output_tokens": 7319,
+        "total_tokens": 1017761,
+        "uncached_input_tokens": 54410
+      },
+      "quality": {
+        "failures": [],
+        "groups": {
+          "billing": {
+            "passed": 20,
+            "total": 20
+          },
+          "integration": {
+            "passed": 11,
+            "total": 11
+          },
+          "stock": {
+            "passed": 20,
+            "total": 20
+          }
+        },
+        "passed": 51,
+        "total": 51
+      },
+      "protocol_issues": [],
+      "submission_sha256": {
+        "report.py": "77402b7df1d2acaa0a0b8b545917bb2cf87c3e5e03ac93f294a10e8f1368bfb4",
+        "stock.py": "820182f04544f227379f4870c10d7e6ff5b30813c9b87eb009d15748a2c06c75",
+        "billing.py": "59fd702224864ebabd30fac2c8e9b7e9c41ec72134a8ab042b4a64b8279dfffb"
+      },
+      "exploratory_integer_digits": {
+        "40": "pass",
+        "5000": "integer_text_limit"
+      },
+      "members": [
+        {
+          "role": "leader",
+          "parent_role": "organizer",
+          "depth": 0,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 427136,
+            "input_tokens": 450785,
+            "output_tokens": 2716,
+            "total_tokens": 453501,
+            "uncached_input_tokens": 23649
+          },
+          "responses": 11,
+          "peak_input": 45337
+        },
+        {
+          "role": "stock",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 384512,
+            "input_tokens": 406014,
+            "output_tokens": 2620,
+            "total_tokens": 408634,
+            "uncached_input_tokens": 21502
+          },
+          "responses": 10,
+          "peak_input": 44345
+        },
+        {
+          "role": "billing",
+          "parent_role": "stock",
+          "depth": 2,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 144384,
+            "input_tokens": 153643,
+            "output_tokens": 1983,
+            "total_tokens": 155626,
+            "uncached_input_tokens": 9259
+          },
+          "responses": 4,
+          "peak_input": 42249
+        }
+      ]
+    },
+    {
+      "number": "06",
+      "variant": "flat",
+      "threads": 3,
+      "depth": 1,
+      "active_turn_overlap_seconds": 47.196,
+      "work_calls_during_overlap": {
+        "billing": 4,
+        "leader": 5,
+        "stock": 5
+      },
+      "leader": {
+        "cached_input_tokens": 553984,
+        "direct_auto_finals": 2,
+        "duration_seconds": 86.17,
+        "external_coord_calls": 0,
+        "incoming_messages": 0,
+        "incoming_send_calls": 0,
+        "input_tokens": 567660,
+        "output_tokens": 3212,
+        "peak_input": 45611,
+        "responses": 14,
+        "team_coord_calls": 2,
+        "total_tokens": 570872,
+        "uncached_input_tokens": 13676,
+        "work_calls": 10
+      },
+      "team": {
+        "cached_input_tokens": 977920,
+        "fork_modes": {
+          "none": 2
+        },
+        "forks": 2,
+        "input_tokens": 1022051,
+        "output_tokens": 7733,
+        "total_tokens": 1029784,
+        "uncached_input_tokens": 44131
+      },
+      "quality": {
+        "failures": [],
+        "groups": {
+          "billing": {
+            "passed": 20,
+            "total": 20
+          },
+          "integration": {
+            "passed": 11,
+            "total": 11
+          },
+          "stock": {
+            "passed": 20,
+            "total": 20
+          }
+        },
+        "passed": 51,
+        "total": 51
+      },
+      "protocol_issues": [],
+      "submission_sha256": {
+        "report.py": "544cb4e9200f20f3afc1d2178b26338436f61cdc5f5be52c0276e95c5d1c7c90",
+        "stock.py": "cf54422aef64e8e5c60d36c5ff826a483c3bb4b470d6b490781597fabe3f0104",
+        "billing.py": "9c8851bc0375bbf9b8d0f724433e6701eed59aede231a678844f3c24e07318d8"
+      },
+      "exploratory_integer_digits": {
+        "40": "pass",
+        "5000": "integer_text_limit"
+      },
+      "members": [
+        {
+          "role": "leader",
+          "parent_role": "organizer",
+          "depth": 0,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 553984,
+            "input_tokens": 567660,
+            "output_tokens": 3212,
+            "total_tokens": 570872,
+            "uncached_input_tokens": 13676
+          },
+          "responses": 14,
+          "peak_input": 45611
+        },
+        {
+          "role": "billing",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 213248,
+            "input_tokens": 230808,
+            "output_tokens": 2418,
+            "total_tokens": 233226,
+            "uncached_input_tokens": 17560
+          },
+          "responses": 6,
+          "peak_input": 43127
+        },
+        {
+          "role": "stock",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 210688,
+            "input_tokens": 223583,
+            "output_tokens": 2103,
+            "total_tokens": 225686,
+            "uncached_input_tokens": 12895
+          },
+          "responses": 6,
+          "peak_input": 40474
+        }
+      ]
+    },
+    {
+      "number": "07",
+      "variant": "flat",
+      "threads": 3,
+      "depth": 1,
+      "active_turn_overlap_seconds": 40.391,
+      "work_calls_during_overlap": {
+        "billing": 3,
+        "leader": 3,
+        "stock": 4
+      },
+      "leader": {
+        "cached_input_tokens": 478464,
+        "direct_auto_finals": 2,
+        "duration_seconds": 79.343,
+        "external_coord_calls": 0,
+        "incoming_messages": 0,
+        "incoming_send_calls": 0,
+        "input_tokens": 491246,
+        "output_tokens": 2561,
+        "peak_input": 45000,
+        "responses": 12,
+        "team_coord_calls": 2,
+        "total_tokens": 493807,
+        "uncached_input_tokens": 12782,
+        "work_calls": 8
+      },
+      "team": {
+        "cached_input_tokens": 836352,
+        "fork_modes": {
+          "none": 2
+        },
+        "forks": 2,
+        "input_tokens": 875442,
+        "output_tokens": 7031,
+        "total_tokens": 882473,
+        "uncached_input_tokens": 39090
+      },
+      "quality": {
+        "failures": [],
+        "groups": {
+          "billing": {
+            "passed": 20,
+            "total": 20
+          },
+          "integration": {
+            "passed": 11,
+            "total": 11
+          },
+          "stock": {
+            "passed": 20,
+            "total": 20
+          }
+        },
+        "passed": 51,
+        "total": 51
+      },
+      "protocol_issues": [],
+      "submission_sha256": {
+        "report.py": "efe01cb74ba4452e192409e992b3e350cbe917bc68dbe04350478da2378a2896",
+        "stock.py": "4e1f4ddc438fed492fbb9ea71d2bc1f9185d5450eb79c91d0ebbfe73d1eff31f",
+        "billing.py": "efa0270c46a08056ece86ff94aa2a7b7085e767d69842de19c69ea186e79543b"
+      },
+      "exploratory_integer_digits": {
+        "40": "pass",
+        "5000": "integer_text_limit"
+      },
+      "members": [
+        {
+          "role": "leader",
+          "parent_role": "organizer",
+          "depth": 0,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 478464,
+            "input_tokens": 491246,
+            "output_tokens": 2561,
+            "total_tokens": 493807,
+            "uncached_input_tokens": 12782
+          },
+          "responses": 12,
+          "peak_input": 45000
+        },
+        {
+          "role": "billing",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 186496,
+            "input_tokens": 196990,
+            "output_tokens": 2670,
+            "total_tokens": 199660,
+            "uncached_input_tokens": 10494
+          },
+          "responses": 5,
+          "peak_input": 43469
+        },
+        {
+          "role": "stock",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 171392,
+            "input_tokens": 187206,
+            "output_tokens": 1800,
+            "total_tokens": 189006,
+            "uncached_input_tokens": 15814
+          },
+          "responses": 5,
+          "peak_input": 42050
+        }
+      ]
+    },
+    {
+      "number": "08",
+      "variant": "nested",
+      "threads": 3,
+      "depth": 2,
+      "active_turn_overlap_seconds": 51.445,
+      "work_calls_during_overlap": {
+        "billing": 4,
+        "leader": 6,
+        "stock": 4
+      },
+      "leader": {
+        "cached_input_tokens": 472576,
+        "direct_auto_finals": 1,
+        "duration_seconds": 80.958,
+        "external_coord_calls": 0,
+        "incoming_messages": 1,
+        "incoming_send_calls": 1,
+        "input_tokens": 493926,
+        "output_tokens": 2962,
+        "peak_input": 45299,
+        "responses": 12,
+        "team_coord_calls": 1,
+        "total_tokens": 496888,
+        "uncached_input_tokens": 21350,
+        "work_calls": 9
+      },
+      "team": {
+        "cached_input_tokens": 992256,
+        "fork_modes": {
+          "none": 2
+        },
+        "forks": 2,
+        "input_tokens": 1038201,
+        "output_tokens": 7666,
+        "total_tokens": 1045867,
+        "uncached_input_tokens": 45945
+      },
+      "quality": {
+        "failures": [],
+        "groups": {
+          "billing": {
+            "passed": 20,
+            "total": 20
+          },
+          "integration": {
+            "passed": 11,
+            "total": 11
+          },
+          "stock": {
+            "passed": 20,
+            "total": 20
+          }
+        },
+        "passed": 51,
+        "total": 51
+      },
+      "protocol_issues": [],
+      "submission_sha256": {
+        "report.py": "6f875606499e0985986202bb6b54c73aa0cb3db066cad93f4bedc081a16aee71",
+        "stock.py": "e5e5851e4369b8c7c2c98381f095b597d20e0373a894e84730f0d6ae0a3b7bf5",
+        "billing.py": "f3b64fe049df17bf1ed9f7c2f302783d70359a0af6e66d46531d2ffebe5d67c9"
+      },
+      "exploratory_integer_digits": {
+        "40": "pass",
+        "5000": "pass"
+      },
+      "members": [
+        {
+          "role": "leader",
+          "parent_role": "organizer",
+          "depth": 0,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 472576,
+            "input_tokens": 493926,
+            "output_tokens": 2962,
+            "total_tokens": 496888,
+            "uncached_input_tokens": 21350
+          },
+          "responses": 12,
+          "peak_input": 45299
+        },
+        {
+          "role": "stock",
+          "parent_role": "leader",
+          "depth": 1,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 339328,
+            "input_tokens": 357267,
+            "output_tokens": 2539,
+            "total_tokens": 359806,
+            "uncached_input_tokens": 17939
+          },
+          "responses": 9,
+          "peak_input": 43158
+        },
+        {
+          "role": "billing",
+          "parent_role": "stock",
+          "depth": 2,
+          "profile": [
+            "gpt-6.2-sol",
+            "medium"
+          ],
+          "counts": {
+            "cached_input_tokens": 180352,
+            "input_tokens": 187008,
+            "output_tokens": 2165,
+            "total_tokens": 189173,
+            "uncached_input_tokens": 6656
+          },
+          "responses": 5,
+          "peak_input": 39864
+        }
+      ]
+    }
+  ]
+}

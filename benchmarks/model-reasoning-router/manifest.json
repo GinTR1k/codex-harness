@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "pilot": { "tasks": 6, "repetitions": 1 },
+  "full": { "tasks": 6, "repetitions": 3 },
+  "conditions": [
+    { "id": "baseline", "router": false, "caveman": false },
+    { "id": "router", "router": true, "caveman": false },
+    { "id": "caveman", "router": false, "caveman": true },
+    { "id": "router-caveman", "router": true, "caveman": true }
+  ],
+  "baseline": { "model": "gpt-5.6-sol", "reasoning": "high" },
+  "router": {
+    "initial": { "model": "gpt-5.6-terra", "reasoning": "low" },
+    "escalation": { "model": "gpt-5.6-sol", "reasoning": "high" },
+    "escalate_on": "failed_hidden_deterministic_grader"
+  },
+  "tasks": [
+    "tasks/01-extraction.json",
+    "tasks/02-transformation.json",
+    "tasks/03-code-review.json",
+    "tasks/04-debugging.json",
+    "tasks/05-security.json",
+    "tasks/06-architecture.json"
+  ]
+}

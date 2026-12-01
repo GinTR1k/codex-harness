@@ -1,0 +1,6 @@
+{
+  "id": "code-review",
+  "difficulty": "standard",
+  "prompt": "Review this JavaScript and identify the concrete boundary bug and repair: function itemAt(xs, i) { if (i > xs.length) throw new RangeError(); return xs[i]; }",
+  "required_terms": [">=", "length"]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "architecture",
+  "difficulty": "complex",
+  "prompt": "Design an idempotent webhook ingestion path that survives duplicate delivery and worker retries. In a compact answer include the persistence boundary, uniqueness mechanism, acknowledgement timing, and retry behavior.",
+  "required_terms": ["unique", "commit", "acknowledge", "retry"]
+}

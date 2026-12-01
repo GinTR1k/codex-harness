@@ -18,3 +18,11 @@ jobs:
           node-version: '22'
       - run: python3 -B -m unittest discover -s tests
       - run: node --test tests/*.mjs
+      - name: Проверить опубликованные измерения без вызова моделей
+        run: |
+          python3 -B benchmarks/delegate-work/summarize.py
+          python3 -B benchmarks/delegate-work/topology/fixture.py selftest
+          python3 -I benchmarks/model-reasoning-router/benchmark.py verify
+          python3 -B benchmarks/delegate-work/topology/replay.py
+          python3 -B benchmarks/delegate-work/test_metrics.py
+          python3 -E -B benchmarks/wait-for-completion/verify.py

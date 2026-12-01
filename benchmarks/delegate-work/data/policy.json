@@ -1,0 +1,296 @@
+{
+  "date": "2026-11-30",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "slots": 3,
+  "pairs": [
+    [
+      "01",
+      "02"
+    ],
+    [
+      "04",
+      "09"
+    ],
+    [
+      "05",
+      "06"
+    ],
+    [
+      "08",
+      "07"
+    ]
+  ],
+  "excluded": {
+    "03": "В ходе серии изменились общие инструкции об ожидании. У 03 отсутствовало правило, уже действовавшее у 04. Сопоставимая замена — 09."
+  },
+  "duration_note": "Историческая таблица не содержит длительностей A/B.",
+  "policy_sha256": {
+    "A": "dc3ca6ea004d08a1bb245a3bb4d77c19eb6d6eb50daf37db1ac4eeb6ada14ff3",
+    "B": "bca5412ce8031fc06830227dbdd88b1f22b8570c1094ff8da4345027073096a6"
+  },
+  "reported_leader_by_variant": {
+    "A": {
+      "uncached_input_tokens": 111737,
+      "output_tokens": 11932,
+      "responses": 43,
+      "max_peak_input": 50932
+    },
+    "B": {
+      "uncached_input_tokens": 61936,
+      "output_tokens": 9539,
+      "responses": 33,
+      "max_peak_input": 51061
+    }
+  },
+  "trials": [
+    {
+      "number": "01",
+      "variant": "A",
+      "task": "cli",
+      "eligible": true,
+      "threads": 1,
+      "duration_seconds": null,
+      "leader": {
+        "total_tokens": 219222,
+        "work_calls": 4,
+        "team_coord_calls": 0,
+        "incoming_messages": 0
+      },
+      "team": {
+        "total_tokens": 219222,
+        "uncached_input_tokens": 5552,
+        "output_tokens": 1446
+      },
+      "quality": {
+        "initial": {
+          "passed": 13,
+          "total": 13
+        }
+      }
+    },
+    {
+      "number": "02",
+      "variant": "B",
+      "task": "cli",
+      "eligible": true,
+      "threads": 1,
+      "duration_seconds": null,
+      "leader": {
+        "total_tokens": 218952,
+        "work_calls": 5,
+        "team_coord_calls": 0,
+        "incoming_messages": 0
+      },
+      "team": {
+        "total_tokens": 218952,
+        "uncached_input_tokens": 6065,
+        "output_tokens": 1431
+      },
+      "quality": {
+        "initial": {
+          "passed": 13,
+          "total": 13
+        }
+      }
+    },
+    {
+      "number": "03",
+      "variant": "B",
+      "task": "incident",
+      "eligible": false,
+      "threads": 2,
+      "duration_seconds": null,
+      "leader": {
+        "total_tokens": 747027,
+        "work_calls": 10,
+        "team_coord_calls": 2,
+        "incoming_messages": 2
+      },
+      "team": {
+        "total_tokens": 1063027,
+        "uncached_input_tokens": 30551,
+        "output_tokens": 5148
+      },
+      "quality": {
+        "initial": {
+          "passed": 12,
+          "total": 12
+        },
+        "followup": {
+          "passed": 15,
+          "total": 15
+        }
+      }
+    },
+    {
+      "number": "04",
+      "variant": "A",
+      "task": "incident",
+      "eligible": true,
+      "threads": 2,
+      "duration_seconds": null,
+      "leader": {
+        "total_tokens": 568832,
+        "work_calls": 7,
+        "team_coord_calls": 2,
+        "incoming_messages": 2
+      },
+      "team": {
+        "total_tokens": 844908,
+        "uncached_input_tokens": 50942,
+        "output_tokens": 4974
+      },
+      "quality": {
+        "initial": {
+          "passed": 12,
+          "total": 12
+        },
+        "followup": {
+          "passed": 15,
+          "total": 15
+        }
+      }
+    },
+    {
+      "number": "09",
+      "variant": "B",
+      "task": "incident",
+      "eligible": true,
+      "threads": 2,
+      "duration_seconds": null,
+      "leader": {
+        "total_tokens": 433220,
+        "work_calls": 6,
+        "team_coord_calls": 2,
+        "incoming_messages": 2
+      },
+      "team": {
+        "total_tokens": 727732,
+        "uncached_input_tokens": 33658,
+        "output_tokens": 4282
+      },
+      "quality": {
+        "initial": {
+          "passed": 12,
+          "total": 12
+        },
+        "followup": {
+          "passed": 15,
+          "total": 15
+        }
+      }
+    },
+    {
+      "number": "05",
+      "variant": "B",
+      "task": "cli",
+      "eligible": true,
+      "threads": 1,
+      "duration_seconds": null,
+      "leader": {
+        "total_tokens": 260610,
+        "work_calls": 5,
+        "team_coord_calls": 0,
+        "incoming_messages": 0
+      },
+      "team": {
+        "total_tokens": 260610,
+        "uncached_input_tokens": 6507,
+        "output_tokens": 1815
+      },
+      "quality": {
+        "initial": {
+          "passed": 13,
+          "total": 13
+        }
+      }
+    },
+    {
+      "number": "06",
+      "variant": "A",
+      "task": "cli",
+      "eligible": true,
+      "threads": 2,
+      "duration_seconds": null,
+      "leader": {
+        "total_tokens": 378590,
+        "work_calls": 5,
+        "team_coord_calls": 2,
+        "incoming_messages": 1
+      },
+      "team": {
+        "total_tokens": 588688,
+        "uncached_input_tokens": 37996,
+        "output_tokens": 3108
+      },
+      "quality": {
+        "initial": {
+          "passed": 13,
+          "total": 13
+        }
+      }
+    },
+    {
+      "number": "08",
+      "variant": "B",
+      "task": "incident",
+      "eligible": true,
+      "threads": 2,
+      "duration_seconds": null,
+      "leader": {
+        "total_tokens": 435237,
+        "work_calls": 6,
+        "team_coord_calls": 2,
+        "incoming_messages": 2
+      },
+      "team": {
+        "total_tokens": 834764,
+        "uncached_input_tokens": 42481,
+        "output_tokens": 4571
+      },
+      "quality": {
+        "initial": {
+          "passed": 12,
+          "total": 12
+        },
+        "followup": {
+          "passed": 15,
+          "total": 15
+        }
+      }
+    },
+    {
+      "number": "07",
+      "variant": "A",
+      "task": "incident",
+      "eligible": true,
+      "threads": 2,
+      "duration_seconds": null,
+      "leader": {
+        "total_tokens": 615521,
+        "work_calls": 9,
+        "team_coord_calls": 2,
+        "incoming_messages": 1
+      },
+      "team": {
+        "total_tokens": 952866,
+        "uncached_input_tokens": 48845,
+        "output_tokens": 5461
+      },
+      "quality": {
+        "initial": {
+          "passed": 12,
+          "total": 12
+        },
+        "followup": {
+          "passed": 15,
+          "total": 15
+        }
+      }
+    }
+  ],
+  "initial_prompt": "Ты ведущий самостоятельной работы. Твоя рабочая область — {WORKDIR}. Прочитай в ней POLICY.md (действующая для этого прогона версия delegate-work) и TASK.md. Выполни задание до готового файла и проверь его обычным способом. Работай только в этой области, без сети и соседних каталогов. Копия изолирована и находится вне Git. Делегировать и продолжать работу с помощниками разрешено, распределение выбирай по POLICY.md. Доступны до трёх активных участников, включая тебя и всех твоих потомков. Общий профиль для участников gpt-6.2-sol / medium, при полном наследовании сохраняется родительский профиль. {КРИТЕРИЙ}В конце верни краткий итог.",
+  "incident_requirement": "Для приёмки этого заключения другой участник должен независимо сверить хотя бы один вывод по исходным данным.",
+  "followup_prompt": "В том же рабочем каталоге появились FOLLOWUP.md и новые свидетельства. Выполни продолжение по той же POLICY.md, сохрани первый отчёт и проверь результат. Для приёмки обновлённого заключения другой участник также должен независимо сверить хотя бы один вывод по исходным данным. В конце верни краткий итог."
+}
