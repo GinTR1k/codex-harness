@@ -15,6 +15,9 @@ def main():
         return
     if event.get("permission_mode") == "plan" or event.get("agent_type") or event.get("agent_id"):
         return
+    prompt = event.get("prompt")
+    if not isinstance(prompt, str) or prompt.split(maxsplit=1)[:1] != ["$route-goal"]:
+        return
     model = event.get("model")
     if not isinstance(model, str) or not re.fullmatch(r"[a-zA-Z0-9_./:-]{1,120}", model):
         return
@@ -23,10 +26,7 @@ def main():
         "hookEventName": "UserPromptSubmit",
         "additionalContext": (
             f"Активная модель основного чата: {model}. "
-            "Для нового поручения с проверяемым результатом и вероятной работой в нескольких ходах "
-            "примени навык route-goal. Запускай нативный Goal по прямому поручению пользователя и после "
-            "положительного вердикта независимого субагента с другой моделью. Уточнения, вопросы о статусе, "
-            "внутренние проверки и сообщения по незавершённой цели обрабатывай в текущем режиме."
+            "Оцени необходимость Goal. Запуск требует явного поручения или разрешающей инструкции."
         ),
     }}, ensure_ascii=False))
 

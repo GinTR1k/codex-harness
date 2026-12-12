@@ -403,7 +403,7 @@ class ModelReasoningRouterTests(unittest.TestCase):
         self.assertIn("абсолютным", stderr.getvalue())
         stat_socket.assert_not_called()
 
-    def test_installed_prompt_hook_routes_short_requests_without_echoing_input(self):
+    def test_installed_prompt_hook_only_handles_explicit_requests(self):
         root = SCRIPT.parents[3]
         settings = json.loads((root / "adapters/codex/hooks.json").read_text())
         commands = [h["command"] for group in settings["hooks"]["UserPromptSubmit"] for h in group["hooks"]]
@@ -420,11 +420,13 @@ class ModelReasoningRouterTests(unittest.TestCase):
             event = {"hook_event_name": "UserPromptSubmit", "model": DEFAULT_MODEL}
             for prompt in ("Привет, как дела?", "Сколько лет Бараку Обаме?", "Проверь Git"):
                 with self.subTest(prompt=prompt):
-                    context = json.loads(invoke(event | {"prompt": prompt}))["hookSpecificOutput"]
-                    self.assertEqual(context["hookEventName"], "UserPromptSubmit")
-                    self.assertIn("model-reasoning-router", context["additionalContext"])
-                    self.assertIn(DEFAULT_MODEL, context["additionalContext"])
-                    self.assertNotIn(prompt, context["additionalContext"])
+                    self.assertEqual(invoke(event | {"prompt": prompt}), "")
+            event["prompt"] = "$model-reasoning-router пример"
+            context = json.loads(invoke(event))["hookSpecificOutput"]
+            self.assertEqual(context["hookEventName"], "UserPromptSubmit")
+            self.assertIn("model-reasoning-router", context["additionalContext"])
+            self.assertIn(DEFAULT_MODEL, context["additionalContext"])
+            self.assertNotIn("пример", context["additionalContext"])
             self.assertEqual(invoke(event | {"hook_event_name": "SessionStart"}), "")
             self.assertEqual(invoke(event | {"agent_type": "worker", "agent_id": "child"}), "")
             self.assertIn(TURN_ID, invoke(event | {"turn_id": TURN_ID}))

@@ -15,13 +15,11 @@ def main():
     if event.get("agent_type") or event.get("agent_id"):
         return
 
+    prompt = event.get("prompt")
+    if not isinstance(prompt, str) or prompt.split(maxsplit=1)[:1] != ["$model-reasoning-router"]:
+        return
     model = event.get("model")
-    context = (
-        "В начале самостоятельного запроса и при заметном изменении сложности примени "
-        "model-reasoning-router, включая приветствие, вопрос о факте и короткий запрос без инструментов. "
-        "До ответа укажи в чате рекомендацию и фактически известный профиль. "
-        "Применяй смену по запросу пользователя и с учётом возможностей текущего клиента."
-    )
+    context = "Примени model-reasoning-router по запросу о профиле Codex."
     if isinstance(model, str) and re.fullmatch(r"[a-zA-Z0-9_./:-]{1,120}", model):
         context += f" Codex запустил этот ход на модели {model}."
     turn_id = event.get("turn_id")

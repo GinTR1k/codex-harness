@@ -17,19 +17,25 @@ START_SOURCES = {"startup", "resume", "compact", "fork"}
 NOTE_DIRS = (".harness", "handoff")
 TEMPLATE = """# Состояние задачи
 
-## Цель и критерии завершения
+## Цель и этап
 
-## Стадия и границы согласований
+## Критерии приёмки
+- [ ] R1 | проверяемый результат | способ проверки
 
-## Рабочий каталог, ветка и важные пути
+## Репозитории и версии
+Путь, ветка, исходная и проверенная версии, локальные изменения.
 
-## Изменения и решения
+## Выполнено и проверено
+ID критерия, среда, команда, результат, дата, путь к артефакту.
 
-## Команды и фактические результаты
+## В работе
+Исполнитель, область, ID процесса или пайплайна, способ проверить состояние.
 
-## Отвергнутые гипотезы и основания
+## Решения и исключённые гипотезы
+Основания, результаты исследований и ссылки без журналов.
 
-## Открытые вопросы и точный следующий шаг
+## Блокеры и следующий шаг
+Что осталось, какое наблюдение нужно и что можно сделать сейчас.
 """
 
 
@@ -64,7 +70,7 @@ def note_location(cwd, session_id):
     return cwd, cwd.joinpath(*NOTE_DIRS, f"{session_id}.md")
 
 
-def handoff_path(cwd, session_id, *, create=False):
+def handoff_path(cwd, session_id, *, create=False, check=False):
     cwd, note_path = note_location(Path.cwd() if cwd is None else cwd, session_id)
 
     if not hasattr(os, "O_NOFOLLOW") or os.open not in os.supports_dir_fd:
@@ -86,11 +92,18 @@ def handoff_path(cwd, session_id, *, create=False):
             try:
                 directory = os.open(component, flags, dir_fd=directory)
             except FileNotFoundError:
-                if create:
+                if create or check:
                     raise
                 return note_path
             opened.callback(os.close, directory)
         check_regular_file(directory, note_path.name)
+        if check:
+            fd = os.open(note_path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+            with os.fdopen(fd, "rb") as source:
+                info = os.fstat(fd)
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 256 * 1024:
+                    raise ValueError("Нужна обычная заметка до 256 КиБ")
+                return check_criteria(source.read(256 * 1024 + 1).decode("utf-8"))
         if create:
             write_new(directory, ".gitignore", "*\n")
             write_new(directory, note_path.name, TEMPLATE)
@@ -116,6 +129,34 @@ def project_decisions(cwd):
     )
 
 
+def check_criteria(text):
+    """Проверяет заполненность списка. Содержимое доказательств проверяет исполнитель."""
+    if len(text.encode()) > 256 * 1024:
+        raise ValueError("Заметка больше 256 КиБ")
+    heading = "## Критерии приёмки"
+    lines = text.splitlines()
+    if lines.count(heading) != 1:
+        raise ValueError("Нужен один раздел критериев приёмки")
+    seen, pending = set(), []
+    for line in lines[lines.index(heading) + 1:]:
+        if re.match(r"^#{1,2}[ \t]+", line):
+            break
+        if not line.strip() or re.match(r"^#{3,6}[ \t]+", line):
+            continue
+        row = re.fullmatch(r"- \[([ xX])\] (R[1-9][0-9]{0,5}) *\|([^|]+)\|(.+)", line)
+        if not row:
+            raise ValueError("Неверная строка критерия")
+        mark, key, goal, proof = row.groups()
+        if key in seen or not goal.strip() or not proof.strip():
+            raise ValueError("Повтор ID или пустое поле критерия")
+        seen.add(key)
+        if mark == " " or proof.strip() in {"способ проверки", "—", "?"}:
+            pending.append(key)
+    if not seen:
+        raise ValueError("Нет критериев приёмки")
+    return {"total": len(seen), "pending": pending}
+
+
 def session_start_hook():
     try:
         event = json.load(sys.stdin.buffer)
@@ -135,7 +176,7 @@ def session_start_hook():
                 f"Путь заметки состояния этой сессии (строка JSON) {path_label}. "
                 "При продолжении задачи проверь путь командой path из навыка agent-handoff. "
                 "Если заметка существует, прочитай её до следующего шага и сверь ветку, рабочее дерево и последний результат. "
-                "Для многошаговой разработки веди заметку по навыку agent-handoff.\n\n"
+                "Веди заметку для долгой работы, передачи или риска сжатия контекста.\n\n"
                 + project_decisions(cwd)
             ),
         },
@@ -149,14 +190,18 @@ def main():
         return 0
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("init", "path"), help="создать заметку или вывести путь")
+    parser.add_argument("command", choices=("init", "path", "check"), help="создать заметку, вывести путь или проверить критерии")
     parser.add_argument("--cwd", help="исходный рабочий каталог задачи")
     parser.add_argument("--session-id", default=os.environ.get("CODEX_THREAD_ID"), help="идентификатор сессии")
     args = parser.parse_args()
     try:
+        if args.command == "check":
+            result = handoff_path(args.cwd, args.session_id, check=True)
+            print(json.dumps(result))
+            return 2 if result["pending"] else 0
         print(handoff_path(args.cwd, args.session_id, create=args.command == "init"))
     except (OSError, ValueError) as error:
-        print(f"Не удалось подготовить путь заметки: {error}", file=sys.stderr)
+        print(f"Ошибка заметки: {error}", file=sys.stderr)
         return 1
     return 0
 

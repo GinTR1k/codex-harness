@@ -4,6 +4,8 @@ import importlib.util
 import io
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -66,6 +68,34 @@ class HandoffTests(unittest.TestCase):
         self.assertNotEqual(one, two)
         self.assertEqual(one.read_text(encoding="utf-8"), "сохранить")
         self.assertIn("Состояние задачи", two.read_text(encoding="utf-8"))
+
+    def test_check_reports_ids_only_and_never_approves_legacy_notes(self):
+        def check():
+            return subprocess.run([sys.executable, "-I", str(HANDOFF), "check",
+                                   "--session-id", "demo"], cwd=self.cwd, capture_output=True, text=True)
+        self.assertEqual(check().returncode, 1)
+        self.assertFalse((self.cwd / ".harness").exists())
+        note = self.handoff.handoff_path(self.cwd, "demo", create=True)
+        self.assertEqual(check().returncode, 2)
+        complete = "## Критерии приёмки\n- [x] R1 | Cборка | тест на стенде прошёл\n"
+        note.write_text(complete + "- [ ] R2 | личный текст | запрос с телефона\n")
+        result = check()
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(json.loads(result.stdout), {"total": 2, "pending": ["R2"]})
+        note.write_text(complete + "### Клиент\n- [ ] R2 | Вход | открыть приложение\n")
+        self.assertEqual(json.loads(check().stdout)["pending"], ["R2"])
+        note.write_text(complete + "#TODO\n- [ ] R2 | Вход | открыть приложение\n")
+        self.assertNotEqual(check().returncode, 0)
+        note.write_text(complete)
+        self.assertEqual(check().returncode, 0)
+        for value in ("прежняя заметка", complete + "- [x] R1 | A | B", complete + "- ошибка",
+                      complete + "- [x] R3 | A |  ", complete + "я"*140000):
+            note.write_text(value)
+            self.assertEqual(check().returncode, 1)
+            self.assertEqual(note.read_text(), value)
+        note.unlink()
+        note.symlink_to(HANDOFF)
+        self.assertEqual(check().returncode, 1)
 
     def test_init_rejects_path_escape_and_linked_directory(self):
         with self.assertRaises(ValueError):

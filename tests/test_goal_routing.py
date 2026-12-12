@@ -25,7 +25,7 @@ class GoalRoutingTests(unittest.TestCase):
             "hook_event_name": "UserPromptSubmit",
             "permission_mode": "default",
             "model": "test-model-a",
-            "prompt": "Синтетическое содержимое сообщения",
+            "prompt": "$route-goal Синтетическое содержимое сообщения",
         }))
         output = json.loads(text)["hookSpecificOutput"]
         self.assertEqual(output["hookEventName"], "UserPromptSubmit")
@@ -33,8 +33,11 @@ class GoalRoutingTests(unittest.TestCase):
         self.assertNotIn("Синтетическое содержимое сообщения", text)
 
     def test_routing_skips_plan_and_unusable_model(self):
-        event = {"hook_event_name": "UserPromptSubmit", "model": "test-model-a"}
+        event = {"hook_event_name": "UserPromptSubmit", "model": "test-model-a", "prompt": "$route-goal"}
         for payload in (
+            json.dumps(dict(event, prompt="Привет")),
+            json.dumps(dict(event, prompt="$route-goal-other")),
+            json.dumps(dict(event, prompt=None)),
             json.dumps(dict(event, permission_mode="plan")),
             json.dumps(dict(event, agent_type="worker", agent_id="child")),
             json.dumps(dict(event, model="")),
