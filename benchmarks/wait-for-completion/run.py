@@ -55,6 +55,7 @@ def cli(case, binary, work, source, opts, profile):
                *profile, "-C", str(work), "-m", opts.model, "-c", f'model_reasoning_effort="{opts.effort}"',
                "-c", 'cli_auth_credentials_store="file"', "-c", 'web_search="disabled"',
                "-c", 'approval_policy="never"', "-c", 'shell_environment_policy.inherit="none"',
+               "-c", 'shell_environment_policy.set.PATH="/usr/bin:/bin"',
                "-c", f'mcp_servers.{server}.default_tools_approval_mode="approve"',
                "-c", f"mcp_servers.{server}.command={json.dumps(sys.executable)}",
                "-c", f"mcp_servers.{server}.args={json.dumps(args)}"]
@@ -266,7 +267,7 @@ def run(opts):
         Path(env["TMPDIR"]).mkdir()
         installation = work / ".agents/skills/wait-for-completion"
         (installation / "scripts").mkdir(parents=True)
-        for relative in ("SKILL.md", "scripts/watch.js"):
+        for relative in ("SKILL.md", "adapters.md", "scripts/until.py", "scripts/watch.js"):
             shutil.copyfile(opts.skill_dir / relative, installation / relative)
         watcher = installation / "scripts/watch.js"
         watcher_source = watcher.read_text(encoding="utf-8")
@@ -308,7 +309,7 @@ def run(opts):
                   "cli_wall_s": round(elapsed, 3), "timed_out": timed_out, "auth": opts.auth,
                   "exit_code": process.returncode, "passed": False,
                   "skill_sha256": {name: hashlib.sha256((installation / name).read_bytes()).hexdigest()
-                                   for name in ("SKILL.md", "scripts/watch.js")}}
+                                   for name in ("SKILL.md", "adapters.md", "scripts/until.py", "scripts/watch.js")}}
         thread = next((e.get("thread_id") for e in read_jsonl(output) if e.get("type") == "thread.started"), None)
         sessions = codex_home / "sessions"
         path = locate(sessions, thread) if thread else None

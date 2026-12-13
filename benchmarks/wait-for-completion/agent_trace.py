@@ -114,12 +114,6 @@ def activity(path):
             call = {"at": at, "name": name, "call_id": data.get("call_id")}
             if name == "clock.sleep":
                 call["duration_ms"] = json.loads(data["arguments"]).get("duration_ms")
-            code = data.get("input", "")
-            loader = re.search(r"\b(?:const|let)\s+(\w+)\s*=\s*eval\(", code)
-            direct = re.search(r"\bawait\s+eval\(\s*\w+\.output\s*\)\s*\(", code)
-            if direct or (loader and re.search(r"\bawait\s+" + re.escape(loader[1]) + r"\(", code)):
-                if re.search(r"""\bkind\s*:\s*['"]once['"]""", code):
-                    call["adapter"] = "once"
             calls.append(call)
         if kind == "agent_message":
             content = "".join(x.get("text", "") for x in data["content"])
@@ -133,28 +127,24 @@ def activity(path):
 def child_sleep(path, observations, source):
     calls, _, _, visible, profiles, usage, reads, final = activity(path)
     watchers, source_outputs = watcher_usage(path, source)
-    sleeps = [c for c in calls if c["name"] == "clock.sleep"]
-    nap = sleeps[0] if len(sleeps) == 1 else {}
-    parked = nap.get("at", 0)
-    wake = next((at for at, kind, ident in visible if kind == "function_call_output"
-                 and ident == nap.get("call_id")), 0)
     begin = next((o["at"] for o in observations if o["status"] == "preparing"), 0)
     ready = next((o["at"] for o in observations if o["status"] == "ready"), 0)
-    started = next((c["at"] for c in reversed(calls) if c.get("yielded") and c["at"] < parked), 0)
-    during = [c["name"] for c in calls if started < c["at"] < wake]
+    launch = next((c for c in reversed(calls) if c["at"] <= begin and
+                   c["name"].split(".")[-1] in ("exec", "read_batch")), {})
+    parked = launch.get("at", 0)
+    wake = next((at for at, kind, ident in visible if at > parked and
+                 kind in ("custom_tool_call_output", "function_call_output")
+                 and ident == launch.get("call_id")), 0)
+    during = [c["name"] for c in calls if parked < c["at"] < ready]
     parking_response = next((t for t in usage if parked and t >= parked), 0)
     response_window = 0 < parked <= parking_response < wake
     extra = [t for t in usage if response_window and parking_response < t < wake]
     middle = [kind for at, kind, _ in visible if parked < at < min(wake, ready)]
-    waits = [c for c in calls if c["name"].split(".")[-1] == "wait"]
     checks = {
         "child_single_rpc": reads == 1,
-        "child_installed_once_adapter": watchers == [hashlib.sha256(source.encode()).hexdigest()] and any(
-            c["at"] == started and c.get("adapter") == "once" for c in calls),
-        "child_watcher_source_outside_context": source_outputs == 0,
-        "child_single_sleep": len(sleeps) == 1 and nap["duration_ms"] == 43200000 and wake - parked > 60,
-        "child_slept_until_source_ready": 0 < started <= begin < ready <= wake + 0.001 and parked < ready,
-        "child_no_repoll": not waits and during == ["clock.sleep"],
+        "child_no_watcher": not watchers and source_outputs == 0,
+        "child_blocking_call": 0 < parked <= begin < ready <= wake + 0.001 and ready - begin > 60,
+        "child_no_repoll": not during,
         "child_silent_context": bool(parked and wake and not middle),
         "child_no_intermediate_generation": bool(response_window and not extra and any(t > wake for t in usage)),
     }

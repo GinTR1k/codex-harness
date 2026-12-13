@@ -197,15 +197,11 @@ class BenchmarkVerification(unittest.TestCase):
         ]
         child = [
             (5, "turn_context", {"model": "test-model", "effort": "low"}),
-            (6, "response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "observer",
-                                  "input": "await eval(file.output)({kind: 'once'});"}),
-            (6.1, "event_msg", {"type": "item_completed", "item": {"type": "CommandExecution",
-                                "command": "cat watch.js", "aggregated_output": watcher}}),
-            (6.2, "response_item", {"type": "custom_tool_call_output", "call_id": "observer",
-                                    "output": "Script running with cell ID imitated"}),
-            usage(6.3, "setup"), sleep(7), usage(7.1, "before"),
+            (6, "response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "read",
+                                  "input": "text(await tools.read_batch())"}),
+            usage(5.5, "setup"), usage(6.4, "before"),
             (77.099, "event_msg", {"type": "item_completed", "item": {"type": "McpToolCall", "tool": "read_batch"}}),
-            (77.1, "response_item", {"type": "function_call_output", "call_id": "sleep"}),
+            (77.1, "response_item", {"type": "custom_tool_call_output", "call_id": "read", "output": "ready"}),
             (78.1, "event_msg", {"type": "task_complete", "last_agent_message": marker}), usage(78.2, "after"),
         ]
         observations = [{"at": 6.5, "status": "preparing"},
@@ -223,6 +219,12 @@ class BenchmarkVerification(unittest.TestCase):
             result = replay(parent, child)
             self.assertEqual({key: value for key, value in result["checks"].items() if not value}, {})
             self.assertEqual(result["child_activity"]["token_usage"]["total"]["total_tokens"], 105)
+
+            repeated = sorted(child + [usage(66, "extra")], key=lambda row: row[0])
+            self.assertFalse(replay(parent, repeated)["checks"]["child_no_intermediate_generation"])
+            early = [(16, cat, data) if data.get("output") == "ready" else (at, cat, data)
+                     for at, cat, data in child]
+            self.assertFalse(replay(parent, early)["checks"]["child_blocking_call"])
 
             def move_parking_response(records, at):
                 return [(at, category, payload) if payload.get("response_id") == "before" else
